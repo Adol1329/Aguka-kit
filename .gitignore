@@ -5,5 +5,7 @@ build/
 *.log
 *.db
 *.db-journal
+*.db-shm
+*.db-wal
 coverage/
 .nyc_output/
