@@ -132,7 +132,7 @@ function getUnit(type) {
 function getRwMessage(type, direction, value) {
   const msgs = {
     soil_moisture: {
-      low: `Ubunyihe bw'ubutaka buri hasi: ${value}%. Usukure imirima yawe.`,
+      low: `Ubunyihe bw'ubutaka buri hasi: ${value}%. Uhire imirima yawe vuba.`,
       high: `Ubunyihe bw'ubutaka burenze: ${value}%. Hagarika kuhira.`
     },
     temperature: {

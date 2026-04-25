@@ -7,6 +7,7 @@ const cors = require('cors');
 const http = require('http');
 const WebSocket = require('ws');
 const path = require('path');
+const rateLimit = require('express-rate-limit');
 const { getDb } = require('./database/db');
 
 // Routes
@@ -25,6 +26,27 @@ const PORT = parseInt(process.env.PORT) || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Rate limiting: general API limit
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 200,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' }
+});
+
+// Stricter limit for SMS endpoint (prevents abuse)
+const smsLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'SMS rate limit exceeded, please try again in a minute.' }
+});
+
+app.use('/api/', apiLimiter);
+app.use('/api/sms', smsLimiter);
 
 // Serve static frontend files
 const frontendPath = path.join(__dirname, '../../frontend/public');

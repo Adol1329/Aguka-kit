@@ -104,7 +104,7 @@ function generateRecommendations(farm, latestReadings) {
         farm_id: farm.id,
         category: 'weather',
         title: 'High Temperature Alert',
-        title_rw: 'Umuraba Mwinshi',
+        title_rw: 'Ubushyuhe Bwinshi',
         content: `Temperature is ${t}°C, above the optimal ${guide.optimal_temp.max}°C for ${farm.crop_type || 'your crop'}. Consider providing shade or increasing irrigation frequency.`,
         content_rw: `Ubushyuhe ni ${t}°C, burenze ${guide.optimal_temp.max}°C. Shyira igitutu cyangwa ongereza guhira.`,
         priority: 2
@@ -130,9 +130,9 @@ function generateRecommendations(farm, latestReadings) {
         farm_id: farm.id,
         category: 'soil',
         title: 'Soil Too Acidic',
-        title_rw: 'Ubutaka Buribwa Cyane',
+        title_rw: 'Ubutaka Bufite Acide Nyinshi',
         content: `Soil pH is ${ph}, below the optimal range of ${guide.optimal_ph.min}–${guide.optimal_ph.max} for ${farm.crop_type || 'your crop'}. Apply agricultural lime to raise pH.`,
-        content_rw: `Igihe cy'ubutaka ni ${ph}, munsi y'ubuziranenge. Shyira lime mu murima kugira ngo pH izamuke.`,
+        content_rw: `pH y'ubutaka ni ${ph}, munsi y'ubuziranenge. Shyira lime mu murima kugira ngo pH izamuke.`,
         priority: 2
       });
     } else if (ph > guide.optimal_ph.max) {
@@ -142,7 +142,7 @@ function generateRecommendations(farm, latestReadings) {
         title: 'Soil Too Alkaline',
         title_rw: 'Ubutaka Bugaragaza Inashyo',
         content: `Soil pH is ${ph}, above the optimal range for ${farm.crop_type || 'your crop'}. Apply sulfur or acidic compost to lower pH.`,
-        content_rw: `Igihe cy'ubutaka ni ${ph}, burenze ubuziranenge. Shyira sulfur mu murima kugira ngo pH izamuke.`,
+        content_rw: `pH y'ubutaka ni ${ph}, burenze ubuziranenge. Shyira sulfur mu murima kugira ngo pH imanuke.`,
         priority: 2
       });
     }
