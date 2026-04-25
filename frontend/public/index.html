@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aguka Smart Farming Kit</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🌱</span>
+        <span class="logo-text">Aguka Kit</span>
+      </div>
+      <nav class="nav">
+        <a href="#dashboard" class="nav-link active" data-page="dashboard">
+          <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+        </a>
+        <a href="#irrigation" class="nav-link" data-page="irrigation">
+          <span class="nav-icon">💧</span><span class="nav-label">Irrigation</span>
+        </a>
+        <a href="#recommendations" class="nav-link" data-page="recommendations">
+          <span class="nav-icon">💡</span><span class="nav-label">Tips</span>
+        </a>
+        <a href="#alerts" class="nav-link" data-page="alerts">
+          <span class="nav-icon">🔔</span><span class="nav-label">Alerts</span>
+          <span class="badge" id="alert-badge" style="display:none">0</span>
+        </a>
+        <a href="#sms" class="nav-link" data-page="sms">
+          <span class="nav-icon">📱</span><span class="nav-label">SMS</span>
+        </a>
+      </nav>
+      <div class="header-actions">
+        <select id="lang-select" class="lang-select" title="Language">
+          <option value="en">EN</option>
+          <option value="rw">RW</option>
+        </select>
+        <select id="farm-select" class="farm-select" title="Select Farm">
+          <option value="">Loading farms...</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Dashboard Page -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h1 id="dash-title">Farm Dashboard</h1>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="btn-simulate">
+            <span>⚡</span> <span data-i18n="simulate">Simulate Sensors</span>
+          </button>
+          <button class="btn btn-outline" id="btn-refresh-dash">
+            <span>🔄</span> <span data-i18n="refresh">Refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Connection Status -->
+      <div class="status-bar">
+        <span class="ws-indicator" id="ws-indicator">⚪ Connecting...</span>
+        <span class="last-update" id="last-update"></span>
+      </div>
+
+      <!-- Sensor Cards Grid -->
+      <div class="sensors-grid" id="sensors-grid">
+        <div class="sensor-card loading" id="card-soil_moisture">
+          <div class="sensor-icon">🌍</div>
+          <div class="sensor-info">
+            <div class="sensor-label" data-i18n="soil_moisture">Soil Moisture</div>
+            <div class="sensor-value">--</div>
+            <div class="sensor-unit">%</div>
+          </div>
+          <div class="sensor-status"></div>
+          <div class="sensor-bar"><div class="sensor-bar-fill"></div></div>
+        </div>
+        <div class="sensor-card loading" id="card-temperature">
+          <div class="sensor-icon">🌡️</div>
+          <div class="sensor-info">
+            <div class="sensor-label" data-i18n="temperature">Temperature</div>
+            <div class="sensor-value">--</div>
+            <div class="sensor-unit">°C</div>
+          </div>
+          <div class="sensor-status"></div>
+          <div class="sensor-bar"><div class="sensor-bar-fill"></div></div>
+        </div>
+        <div class="sensor-card loading" id="card-humidity">
+          <div class="sensor-icon">💨</div>
+          <div class="sensor-info">
+            <div class="sensor-label" data-i18n="humidity">Humidity</div>
+            <div class="sensor-value">--</div>
+            <div class="sensor-unit">%</div>
+          </div>
+          <div class="sensor-status"></div>
+          <div class="sensor-bar"><div class="sensor-bar-fill"></div></div>
+        </div>
+        <div class="sensor-card loading" id="card-rainfall">
+          <div class="sensor-icon">🌧️</div>
+          <div class="sensor-info">
+            <div class="sensor-label" data-i18n="rainfall">Rainfall</div>
+            <div class="sensor-value">--</div>
+            <div class="sensor-unit">mm</div>
+          </div>
+          <div class="sensor-status"></div>
+        </div>
+        <div class="sensor-card loading" id="card-soil_ph">
+          <div class="sensor-icon">⚗️</div>
+          <div class="sensor-info">
+            <div class="sensor-label" data-i18n="soil_ph">Soil pH</div>
+            <div class="sensor-value">--</div>
+            <div class="sensor-unit">pH</div>
+          </div>
+          <div class="sensor-status"></div>
+        </div>
+        <div class="sensor-card loading" id="card-light">
+          <div class="sensor-icon">☀️</div>
+          <div class="sensor-info">
+            <div class="sensor-label" data-i18n="light">Light</div>
+            <div class="sensor-value">--</div>
+            <div class="sensor-unit">lux</div>
+          </div>
+          <div class="sensor-status"></div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="quick-stats" id="quick-stats">
+        <div class="stat-card">
+          <div class="stat-icon">💧</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-irrigation-sessions">--</div>
+            <div class="stat-label" data-i18n="irrigation_sessions_7d">Irrigation Sessions (7d)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🪣</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-water-used">--</div>
+            <div class="stat-label" data-i18n="water_used_7d">Water Used (7d)</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-unread-alerts">--</div>
+            <div class="stat-label" data-i18n="unread_alerts">Unread Alerts</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💡</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-recommendations">--</div>
+            <div class="stat-label" data-i18n="active_tips">Active Tips</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Irrigation Page -->
+    <section id="page-irrigation" class="page">
+      <div class="page-header">
+        <h1 data-i18n="irrigation_management">Irrigation Management</h1>
+        <div class="page-actions">
+          <button class="btn btn-success" id="btn-start-irrigation">
+            <span>▶</span> <span data-i18n="start_now">Start Now</span>
+          </button>
+          <button class="btn btn-danger" id="btn-stop-irrigation">
+            <span>⏹</span> <span data-i18n="stop_all">Stop All</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="irrigation-layout">
+        <!-- Schedules -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="schedules">Schedules</h2>
+            <button class="btn btn-sm btn-primary" id="btn-add-schedule" data-i18n="add_schedule">+ Add</button>
+          </div>
+          <div class="card-body" id="schedules-list">
+            <div class="empty-state" data-i18n="no_schedules">No schedules yet.</div>
+          </div>
+        </div>
+
+        <!-- Irrigation Logs -->
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="irrigation_log">Irrigation Log</h2>
+          </div>
+          <div class="card-body" id="irrigation-logs">
+            <div class="empty-state" data-i18n="no_logs">No irrigation activity yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Schedule Modal -->
+      <div class="modal" id="modal-schedule" style="display:none">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 data-i18n="add_schedule">Add Irrigation Schedule</h3>
+            <button class="modal-close" id="modal-close-schedule">✕</button>
+          </div>
+          <form id="form-schedule">
+            <div class="form-group">
+              <label data-i18n="zone_name">Zone Name</label>
+              <input type="text" name="zone_name" placeholder="e.g. Field A" required />
+            </div>
+            <div class="form-group">
+              <label data-i18n="mode">Mode</label>
+              <select name="mode">
+                <option value="manual">Manual</option>
+                <option value="scheduled">Scheduled (Time-based)</option>
+                <option value="auto">Auto (Moisture-triggered)</option>
+              </select>
+            </div>
+            <div class="form-group schedule-fields">
+              <label data-i18n="start_time">Start Time</label>
+              <input type="time" name="start_time" />
+            </div>
+            <div class="form-group schedule-fields">
+              <label data-i18n="days_of_week">Days of Week</label>
+              <input type="text" name="days_of_week" placeholder="e.g. Mon,Wed,Fri" />
+            </div>
+            <div class="form-group">
+              <label data-i18n="duration_minutes">Duration (minutes)</label>
+              <input type="number" name="duration_minutes" value="30" min="1" max="240" required />
+            </div>
+            <div class="form-group">
+              <label data-i18n="moisture_threshold">Moisture Threshold (%)</label>
+              <input type="number" name="moisture_threshold" value="35" min="0" max="100" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
+              <button type="button" class="btn btn-outline" id="cancel-schedule" data-i18n="cancel">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recommendations Page -->
+    <section id="page-recommendations" class="page">
+      <div class="page-header">
+        <h1 data-i18n="farming_tips">Farming Tips & Advice</h1>
+        <button class="btn btn-primary" id="btn-refresh-tips">
+          <span>🔄</span> <span data-i18n="refresh_tips">Refresh Tips</span>
+        </button>
+      </div>
+      <div id="recommendations-list" class="recommendations-list">
+        <div class="empty-state" data-i18n="no_tips">No tips available. Run a sensor simulation first.</div>
+      </div>
+    </section>
+
+    <!-- Alerts Page -->
+    <section id="page-alerts" class="page">
+      <div class="page-header">
+        <h1 data-i18n="alerts">Alerts & Notifications</h1>
+        <div class="page-actions">
+          <label class="toggle-label">
+            <input type="checkbox" id="unread-only-toggle" />
+            <span data-i18n="unread_only">Unread only</span>
+          </label>
+        </div>
+      </div>
+      <div id="alerts-list" class="alerts-list">
+        <div class="empty-state" data-i18n="no_alerts">No alerts.</div>
+      </div>
+    </section>
+
+    <!-- SMS Interface Page -->
+    <section id="page-sms" class="page">
+      <div class="page-header">
+        <h1 data-i18n="sms_interface">SMS Interface</h1>
+        <p class="page-subtitle" data-i18n="sms_subtitle">For farmers without smartphones — use simple SMS commands.</p>
+      </div>
+      <div class="sms-layout">
+        <!-- SMS Terminal -->
+        <div class="card sms-terminal-card">
+          <div class="card-header">
+            <h2 data-i18n="sms_terminal">SMS Terminal</h2>
+            <span class="phone-badge">📱 Feature Phone Simulator</span>
+          </div>
+          <div class="sms-messages" id="sms-messages"></div>
+          <div class="sms-input-row">
+            <input type="tel" id="sms-phone" placeholder="+250780000001" class="sms-phone" />
+            <input type="text" id="sms-text" placeholder="Type SMS command..." class="sms-text" />
+            <button class="btn btn-primary" id="btn-send-sms" data-i18n="send">Send</button>
+          </div>
+        </div>
+
+        <!-- Commands Reference -->
+        <div class="card sms-commands-card">
+          <div class="card-header">
+            <h2 data-i18n="commands">Available Commands</h2>
+          </div>
+          <div class="sms-commands">
+            <table class="commands-table">
+              <thead>
+                <tr>
+                  <th data-i18n="command">Command</th>
+                  <th>Kinyarwanda</th>
+                  <th data-i18n="description">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>STATUS</td><td>REBA</td><td data-i18n="cmd_status">Check all sensor readings</td></tr>
+                <tr><td>IRRIGATE</td><td>HIRA</td><td data-i18n="cmd_irrigate">Start irrigation</td></tr>
+                <tr><td>STOP</td><td>HAGARIKA</td><td data-i18n="cmd_stop">Stop irrigation</td></tr>
+                <tr><td>ALERTS</td><td>IMPANURO</td><td data-i18n="cmd_alerts">Get recent alerts</td></tr>
+                <tr><td>TIPS</td><td>INAMA</td><td data-i18n="cmd_tips">Get farming advice</td></tr>
+                <tr><td>REGISTER [name]</td><td>IYANDIKISHE [izina]</td><td data-i18n="cmd_register">Register your farm</td></tr>
+                <tr><td>HELP</td><td>UBUFASHA</td><td data-i18n="cmd_help">Show help</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Farm Modal -->
+  <div class="modal" id="modal-add-farm" style="display:none">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 data-i18n="add_farm">Add New Farm</h3>
+        <button class="modal-close" id="modal-close-farm">✕</button>
+      </div>
+      <form id="form-add-farm">
+        <div class="form-group">
+          <label data-i18n="farm_name">Farm Name *</label>
+          <input type="text" name="name" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="owner_name">Owner Name *</label>
+          <input type="text" name="owner_name" required />
+        </div>
+        <div class="form-group">
+          <label data-i18n="phone">Phone Number</label>
+          <input type="tel" name="owner_phone" placeholder="+250780000000" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="location">Location</label>
+          <input type="text" name="location" placeholder="e.g. Kigali, Rwanda" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="area_ha">Area (hectares)</label>
+          <input type="number" name="area_hectares" min="0" step="0.1" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="crop_type">Crop Type</label>
+          <select name="crop_type">
+            <option value="">Select...</option>
+            <option value="maize">Maize</option>
+            <option value="beans">Beans</option>
+            <option value="sorghum">Sorghum</option>
+            <option value="potato">Potato</option>
+            <option value="vegetables">Vegetables</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="language">Language</label>
+          <select name="language">
+            <option value="en">English</option>
+            <option value="rw">Kinyarwanda</option>
+          </select>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" data-i18n="add_farm">Add Farm</button>
+          <button type="button" class="btn btn-outline" id="cancel-add-farm" data-i18n="cancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loading-overlay" style="display:none">
+    <div class="spinner"></div>
+  </div>
+
+  <script src="/js/i18n.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
